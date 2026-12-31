@@ -1,0 +1,1 @@
+Deploy this folder to your existing Netlify site. Copy the two original MP4 videos into the root folder if available. Three new 2026 papers are listed as in the supplied CV; DOI links were not provided. TPEC 2027 is marked submitted. AI Tutor links to the existing demo; its voice functionality is unchanged. Original resume is not publicly hosted.
