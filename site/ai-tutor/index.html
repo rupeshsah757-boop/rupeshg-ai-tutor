@@ -2,7 +2,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#17263e;font:16px system-ui}header{background:#142941;color:white;padding:24px}main{max-width:1000px;margin:auto;padding:24px}section{background:white;border:1px solid #dce3ed;border-radius:16px;padding:24px;margin-bottom:18px}h1,h2{margin-top:0}button,select,input{font:inherit;padding:12px;border-radius:8px;border:1px solid #bac7d7}button{background:#175b89;color:white;cursor:pointer}input{width:100%;margin:10px 0}#answer{white-space:pre-wrap;line-height:1.7;background:#edf4fa;padding:16px;border-radius:10px}small{color:#53647a}video{width:100%}label{display:block;margin:8px 0}</style>
 <header><small style="color:#b9d7ed">ENTRANCE PREPARATION · FREE PILOT</small><h1>AI Entrance Tutor</h1><p>Rupesh Kumar Sah · <a style="color:white" href="/">Main website</a></p>Open-topic AI tutor · Newton’s Laws lesson</header><main>
 <section><h2>01 · Learn the chapter</h2><p>Newton’s first, second and third laws, inertia, net force and acceleration.</p><p><strong>Recorded lesson:</strong> coming soon. Select a local video to preview it.</p><input type="file" id="videoFile" accept="video/*"><video id="video" controls hidden></video></section>
-<section><h2>02 · Ask your tutor</h2><label>Language <select id="lang"><option value="en-US">English</option><option value="ne-NP">Nepali-English (device support varies)</option></select></label><small>Live AI pilot · Five questions per browser. Voice support varies by device.</small><input id="q" placeholder="Ask anything"><button id="ask">Ask tutor</button> <button id="mic">Start conversation</button> <button id="listen">Repeat answer</button> <button id="interrupt">Interrupt &amp; speak</button> <button id="stop">End conversation</button><p id="answer" aria-live="polite">Try: What is Newton’s second law?</p><p id="status" role="status"></p></section>
+<section><h2>02 · Ask your tutor</h2><label>Language <select id="lang"><option value="en-US">English</option><option value="ne-NP">Nepali-English (device support varies)</option></select></label><small>Live AI pilot. Voice support varies by device.</small><input id="q" placeholder="Ask anything"><button id="ask">Ask tutor</button> <button id="mic">Start conversation</button> <button id="listen">Repeat answer</button> <button id="interrupt">Interrupt &amp; speak</button> <button id="stop">End conversation</button><p id="answer" aria-live="polite">Try: What is Newton’s second law?</p><p id="status" role="status"></p></section>
 <section><h2>03 · Practice MCQ</h2><p>A net force of 10 N acts on a 2 kg object. What is its acceleration?</p><div id="choices"></div><p id="feedback" aria-live="polite"></p></section></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -27,13 +27,12 @@ function say(){
  const done=()=>{if(g!==generation)return;speaking=false;status("Answer finished.");restart()};
  u.onend=done;u.onerror=()=>{if(g!==generation)return;speaking=false;status("Voice playback failed. Read the answer.");restart()};synth.speak(u)
 }
-function count(){return Number(localStorage.getItem('tutorLiveCount')||0)}
+
 function cancelRequest(){if(request)request.abort();request=null;pending=false}
 async function ask(){
  const q=$("q").value.trim();if(!q||pending)return;
- if(count()>=5){active=false;haltMic();status("Five-question trial completed.");return}
  haltMic();stopAudio();pending=true;const ctrl=new AbortController();request=ctrl;
- localStorage.setItem('tutorLiveCount',String(count()+1));status("AI thinking…");
+ status("AI thinking…");
  try{const r=await fetch('/.netlify/functions/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,lang:$("lang").value,history}),signal:ctrl.signal});const d=await r.json();if(!r.ok)throw Error(d.error||'AI unavailable');if(request!==ctrl)return;history.push({role:'user',content:q},{role:'assistant',content:d.answer});$("answer").textContent=d.answer;pending=false;request=null;$("q").value='';say();}
  catch(e){if(request!==ctrl)return;pending=false;request=null;status(e.message);restart()}
 }
